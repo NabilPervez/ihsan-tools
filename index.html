@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ihsan Tools — Digital Tools Built for the Ummah</title>
+<meta name="description" content="A peaceful, privacy-first collection of free web apps designed to help you track your habits, reflect on the Deen, and find focus in a distracted world.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --ocean: #1B3B47;
+    --ocean-deep: #102832;
+    --sage: #7A9B82;
+    --sage-soft: #A9C2AE;
+    --sand: #E8DFD0;
+    --warm-white: #FAF7F2;
+    --ink: #2A2622;
+    --ink-soft: #5C564E;
+    --gold: #B89358;
+    --max-w: 920px;
+    --speed: 1;
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    background:var(--warm-white);
+    color:var(--ink);
+    font-family:'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size:16px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  h1,h2,h3{
+    font-family:'Fraunces', Georgia, serif;
+    font-weight:500;
+    margin:0;
+    color:var(--ocean-deep);
+  }
+
+  a{ color:inherit; text-decoration:none; }
+
+  p{ margin:0; }
+
+  .wrap{
+    max-width:var(--max-w);
+    margin:0 auto;
+    padding:0 28px;
+  }
+
+  /* ---------- reveal-on-scroll ---------- */
+  .reveal{
+    opacity:0;
+    transform:translateY(18px);
+    transition:opacity .8s ease, transform .8s ease;
+  }
+  .reveal.is-visible{
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .reveal{ opacity:1; transform:none; transition:none; }
+    *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; }
+  }
+
+  /* ---------- nav ---------- */
+  header.site-nav{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(250,247,242,0.88);
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(27,59,71,0.08);
+  }
+
+  .nav-inner{
+    max-width:var(--max-w);
+    margin:0 auto;
+    padding:18px 28px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+
+  .brand{
+    font-family:'Fraunces', serif;
+    font-size:1.15rem;
+    font-weight:600;
+    color:var(--ocean-deep);
+    letter-spacing:0.01em;
+    display:flex;
+    align-items:center;
+    gap:9px;
+  }
+
+  .brand .mark{
+    width:9px; height:9px;
+    border-radius:50%;
+    background:var(--sage);
+    display:inline-block;
+  }
+
+  .nav-links{
+    display:flex;
+    align-items:center;
+    gap:32px;
+  }
+
+  .nav-links a{
+    font-size:0.92rem;
+    color:var(--ink-soft);
+    font-weight:500;
+    position:relative;
+    padding:4px 0;
+  }
+  .nav-links a:not(.nav-cta)::after{
+    content:'';
+    position:absolute;
+    left:0; bottom:0;
+    width:0%;
+    height:1px;
+    background:var(--sage);
+    transition:width .3s ease;
+  }
+  .nav-links a:not(.nav-cta):hover::after{ width:100%; }
+  .nav-links a:not(.nav-cta):hover{ color:var(--ocean-deep); }
+
+  .nav-cta{
+    background:var(--ocean);
+    color:var(--warm-white) !important;
+    padding:11px 22px;
+    border-radius:100px;
+    font-size:0.88rem;
+    font-weight:500;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    box-shadow:0 6px 16px -8px rgba(16,40,50,0.4);
+    transition:background .25s ease, transform .25s ease, box-shadow .25s ease;
+  }
+  .nav-cta:hover{
+    background:var(--ocean-deep);
+    transform:translateY(-1px);
+    box-shadow:0 8px 18px -8px rgba(16,40,50,0.48);
+  }
+  .nav-cta svg{ width:12px; height:12px; transition:transform .25s ease; }
+  .nav-cta:hover svg{ transform:translate(2px,-2px); }
+
+  .nav-toggle{ display:none; }
+
+  /* ---------- hero ---------- */
+  .hero{
+    padding:140px 28px 160px;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+    min-height:560px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .hero-bg{
+    position:absolute;
+    inset:-140px 0 -140px 0;
+    background-image:
+      linear-gradient(180deg, rgba(16,40,50,0.78) 0%, rgba(16,40,50,0.55) 38%, rgba(250,247,242,1) 96%),
+      url('https://images.unsplash.com/photo-1512971064777-efe44a486ae0?q=80&w=2076&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
+    background-size:cover;
+    background-position:center 32%;
+    will-change:transform;
+    pointer-events:none;
+  }
+
+  .hero::after{
+    content:'';
+    position:absolute;
+    top:-180px; left:50%;
+    transform:translateX(-50%);
+    width:900px; height:560px;
+    background:radial-gradient(ellipse at center, rgba(122,155,130,0.16) 0%, rgba(122,155,130,0) 70%);
+    pointer-events:none;
+  }
+
+  .hero-eyebrow{
+    font-size:0.82rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--sage-soft);
+    font-weight:600;
+    margin-bottom:22px;
+    display:inline-block;
+    position:relative;
+    z-index:1;
+  }
+
+  .hero h1{
+    font-size:clamp(2.4rem, 5.4vw, 4rem);
+    line-height:1.12;
+    max-width:780px;
+    margin:0 auto;
+    letter-spacing:-0.01em;
+    position:relative;
+    z-index:1;
+    color:var(--warm-white);
+    text-shadow:0 2px 24px rgba(16,40,50,0.3);
+  }
+
+  .hero h1 em{
+    font-style:italic;
+    color:var(--sage-soft);
+  }
+
+  .hero-subtitle{
+    margin:28px auto 0;
+    max-width:520px;
+    color:rgba(250,247,242,0.82);
+    font-size:1.06rem;
+    line-height:1.65;
+    position:relative;
+    z-index:1;
+  }
+
+  .hero-cta{
+    margin-top:40px;
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    background:var(--warm-white);
+    color:var(--ocean-deep);
+    padding:15px 30px;
+    border-radius:100px;
+    font-size:0.95rem;
+    font-weight:500;
+    position:relative;
+    z-index:1;
+    transition:background .25s ease, transform .25s ease, box-shadow .25s ease;
+    box-shadow:0 8px 24px -10px rgba(16,40,50,0.45);
+  }
+  .hero-cta:hover{
+    background:var(--sage-soft);
+    transform:translateY(-2px);
+    box-shadow:0 12px 28px -10px rgba(16,40,50,0.5);
+  }
+  .hero-cta svg{ width:14px; height:14px; transition:transform .25s ease; }
+  .hero-cta:hover svg{ transform:translateY(2px); }
+
+  /* ---------- mission ---------- */
+  .mission{
+    padding:80px 28px 60px;
+    background:var(--warm-white);
+  }
+
+  .mission-intro{
+    text-align:center;
+    max-width:560px;
+    margin:0 auto 56px;
+    color:var(--ink-soft);
+    font-size:1.02rem;
+    font-style:italic;
+    font-family:'Fraunces', serif;
+  }
+
+  .promo-grid{
+    max-width:var(--max-w);
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:1px;
+    background:rgba(27,59,71,0.1);
+    border:1px solid rgba(27,59,71,0.1);
+    border-radius:18px;
+    overflow:hidden;
+  }
+
+  .promo-card{
+    background:var(--warm-white);
+    padding:38px 30px 42px;
+    transition:background .3s ease;
+  }
+  .promo-card:hover{ background:#F3EFE6; }
+
+  .promo-num{
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    color:var(--sage);
+    font-size:0.95rem;
+    margin-bottom:18px;
+    display:block;
+  }
+
+  .promo-card h3{
+    font-size:1.18rem;
+    margin-bottom:12px;
+    color:var(--ocean-deep);
+    line-height:1.3;
+  }
+
+  .promo-card p{
+    color:var(--ink-soft);
+    font-size:0.93rem;
+    line-height:1.65;
+  }
+
+  /* ---------- app directory ---------- */
+  .directory{
+    padding:100px 28px;
+    background:var(--ocean-deep);
+    color:var(--warm-white);
+    position:relative;
+    overflow:hidden;
+  }
+
+  .directory-glow{
+    position:absolute;
+    width:640px; height:640px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(122,155,130,0.14) 0%, rgba(122,155,130,0) 70%);
+    top:-220px; left:-160px;
+    pointer-events:none;
+    will-change:transform;
+  }
+
+  .directory-head{
+    max-width:var(--max-w);
+    margin:0 auto 16px;
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+    position:relative;
+  }
+
+  .directory-head h2{
+    color:var(--warm-white);
+    font-size:clamp(1.9rem, 3.6vw, 2.6rem);
+  }
+
+  .directory-count{
+    font-size:0.85rem;
+    color:var(--sage-soft);
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    font-weight:500;
+  }
+
+  .directory-sub{
+    max-width:var(--max-w);
+    margin:0 auto 56px;
+    color:rgba(250,247,242,0.6);
+    font-size:1rem;
+    max-width:480px;
+  }
+
+  .app-list{
+    max-width:var(--max-w);
+    margin:0 auto;
+    border-top:1px solid rgba(250,247,242,0.14);
+  }
+
+  .app-row{
+    display:flex;
+    align-items:center;
+    gap:24px;
+    padding:26px 4px;
+    border-bottom:1px solid rgba(250,247,242,0.14);
+    transition:padding-left .35s ease, background .35s ease;
+    position:relative;
+  }
+
+  .app-row:hover{
+    padding-left:14px;
+    background:rgba(250,247,242,0.03);
+  }
+
+  .app-icon{
+    flex:0 0 auto;
+    width:46px; height:46px;
+    border-radius:50%;
+    border:1px solid rgba(250,247,242,0.25);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-size:1.05rem;
+    color:var(--sage-soft);
+    transition:border-color .3s ease, background .3s ease, color .3s ease;
+  }
+  .app-row:hover .app-icon{
+    border-color:var(--sage-soft);
+    background:rgba(122,155,130,0.14);
+    color:var(--warm-white);
+  }
+
+  .app-info{ flex:1 1 auto; min-width:0; }
+
+  .app-title{
+    font-family:'Fraunces', serif;
+    font-size:1.18rem;
+    font-weight:500;
+    color:var(--warm-white);
+    margin-bottom:5px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .app-desc{
+    color:rgba(250,247,242,0.58);
+    font-size:0.91rem;
+    line-height:1.5;
+    max-width:520px;
+  }
+
+  .app-arrow{
+    flex:0 0 auto;
+    width:18px; height:18px;
+    opacity:0.4;
+    transform:translate(0,0);
+    transition:transform .3s ease, opacity .3s ease;
+  }
+  .app-row:hover .app-arrow{
+    opacity:1;
+    transform:translate(4px,-4px);
+  }
+
+  /* ---------- about ---------- */
+  .about{
+    padding:110px 28px;
+    background:var(--warm-white);
+  }
+
+  .about-grid{
+    max-width:var(--max-w);
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:280px 1fr;
+    gap:64px;
+    align-items:center;
+  }
+
+  .about-photo{
+    width:100%;
+    aspect-ratio:1;
+    border-radius:50%;
+    background:linear-gradient(155deg, var(--sage-soft), var(--ocean) 70%);
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:10px;
+  }
+
+  .about-photo::after{
+    content:'';
+    position:absolute;
+    inset:14px;
+    border-radius:50%;
+    border:1px solid rgba(250,247,242,0.4);
+    pointer-events:none;
+  }
+
+  .about-photo-img{
+    width:100%;
+    height:100%;
+    border-radius:50%;
+    object-fit:cover;
+    object-position:center 18%;
+    display:block;
+  }
+
+  .about h2{
+    font-size:clamp(1.7rem, 3vw, 2.2rem);
+    margin-bottom:20px;
+  }
+
+  .about p{
+    color:var(--ink-soft);
+    font-size:1.02rem;
+    line-height:1.75;
+    margin-bottom:28px;
+  }
+
+  .about-cta-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px 32px;
+  }
+
+  .about-cta{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    color:var(--ocean-deep);
+    font-weight:600;
+    font-size:0.94rem;
+    border-bottom:1px solid var(--sage);
+    padding-bottom:3px;
+    transition:gap .25s ease, color .25s ease;
+  }
+  .about-cta:hover{ gap:13px; color:var(--sage); }
+
+  .about-cta-secondary{
+    color:var(--ink-soft);
+    border-bottom-color:rgba(122,155,130,0.5);
+  }
+  .about-cta-secondary:hover{ color:var(--sage); }
+
+  /* ---------- consult callout ---------- */
+  .consult{
+    padding:0 28px 110px;
+    background:var(--warm-white);
+  }
+
+  .consult-box{
+    max-width:var(--max-w);
+    margin:0 auto;
+    background:var(--sand);
+    border-radius:22px;
+    padding:64px 48px;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .consult-glow{
+    content:'';
+    position:absolute;
+    width:340px; height:340px;
+    border-radius:50%;
+    background:rgba(122,155,130,0.18);
+    top:-160px; right:-120px;
+    pointer-events:none;
+    will-change:transform;
+  }
+
+  .consult-box h2{
+    font-size:clamp(1.6rem, 3vw, 2.1rem);
+    margin-bottom:18px;
+    position:relative;
+  }
+
+  .consult-box p{
+    max-width:480px;
+    margin:0 auto;
+    color:var(--ink-soft);
+    font-size:1rem;
+    line-height:1.7;
+    position:relative;
+  }
+
+  .consult-cta{
+    margin-top:32px;
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    background:var(--ocean);
+    color:var(--warm-white);
+    padding:15px 30px;
+    border-radius:100px;
+    font-size:0.95rem;
+    font-weight:500;
+    position:relative;
+    transition:background .25s ease, transform .25s ease;
+  }
+  .consult-cta:hover{ background:var(--ocean-deep); transform:translateY(-2px); }
+
+  /* ---------- footer ---------- */
+  footer{
+    padding:48px 28px 56px;
+    text-align:center;
+    background:var(--ocean-deep);
+    color:rgba(250,247,242,0.55);
+  }
+
+  footer p{ font-size:0.88rem; margin-bottom:18px; line-height:1.7; }
+
+  .footer-icons{
+    display:flex;
+    justify-content:center;
+    gap:20px;
+  }
+
+  .footer-icons a{
+    width:36px; height:36px;
+    border-radius:50%;
+    border:1px solid rgba(250,247,242,0.2);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:border-color .25s ease, background .25s ease;
+  }
+  .footer-icons a:hover{
+    border-color:var(--sage-soft);
+    background:rgba(122,155,130,0.14);
+  }
+  .footer-icons svg{ width:16px; height:16px; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:760px){
+    .promo-grid{ grid-template-columns:1fr; }
+    .about-grid{ grid-template-columns:1fr; gap:36px; text-align:center; }
+    .about-photo{ width:160px; margin:0 auto; }
+    .nav-links{ gap:18px; }
+    .nav-links a:not(.nav-cta){ display:none; }
+    .consult-box{ padding:48px 26px; }
+    .app-row{ gap:16px; }
+    .app-icon{ width:38px; height:38px; font-size:0.9rem; }
+  }
+
+  @media (max-width:480px){
+    .hero{ padding:72px 22px 80px; }
+    .mission, .directory, .about{ padding-top:64px; padding-bottom:64px; }
+    .directory{ padding-left:22px; padding-right:22px; }
+  }
+
+  /* focus visibility */
+  a:focus-visible, button:focus-visible{
+    outline:2px solid var(--sage);
+    outline-offset:3px;
+    border-radius:4px;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a href="#top" class="brand"><span class="mark"></span>Ihsan Tools</a>
+    <nav class="nav-links">
+      <a href="#mission">Mission</a>
+      <a href="#apps">Apps</a>
+      <a href="#about">About</a>
+      <a href="https://nabilpervezconsulting.com" class="nav-cta" target="_blank" rel="noopener">
+        Contact
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg" data-parallax data-parallax-speed="0.35"></div>
+    <div class="wrap">
+      <span class="hero-eyebrow">Assalamu Alaikum</span>
+      <h1>Digital tools built <em>for</em> the Ummah.</h1>
+      <p class="hero-subtitle">A peaceful, privacy-first collection of free web apps designed to help you track your habits, reflect on the Deen, and find focus in a distracted world.</p>
+      <a href="#apps" class="hero-cta">
+        Explore the apps
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- MISSION -->
+  <section class="mission" id="mission">
+    <div class="wrap">
+      <p class="mission-intro reveal">Welcome to a digital space built on sincerity.</p>
+
+      <div class="promo-grid">
+        <div class="promo-card reveal">
+          <span class="promo-num">Sadaqah Jariyah</span>
+          <h3>Built for the Hereafter</h3>
+          <p>Everything here is 100% free, forever. This project was built as a hope for Sadaqah Jariyah — in shaa Allah, He accepts our efforts and makes them beneficial for you.</p>
+        </div>
+        <div class="promo-card reveal">
+          <span class="promo-num">Privacy First</span>
+          <h3>Your Data, Your Peace</h3>
+          <p>These tools run locally on your device to protect your privacy. There is no hidden tracking and no data harvesting. Just you, your goals, and your progress.</p>
+        </div>
+        <div class="promo-card reveal">
+          <span class="promo-num">Trusted Sources</span>
+          <h3>Rooted in Truth</h3>
+          <p>All API content is cleanly sourced from trusted platforms like Quran.com and Sunnah.com, with reflections inspired by resources like Yaqeen Institute.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP DIRECTORY -->
+  <section class="directory" id="apps">
+    <div class="directory-glow" data-parallax data-parallax-speed="-0.12"></div>
+    <div class="directory-head reveal">
+      <h2>The App Directory</h2>
+      <span class="directory-count">16 free tools</span>
+    </div>
+    <p class="directory-sub reveal">Each one stands on its own — pick what serves you today.</p>
+
+    <div class="app-list" id="app-list"></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="about-grid">
+      <div class="about-photo reveal">
+        <img class="about-photo-img" src="https://nabilpervez.com/images/nabil-headshot.jpg" alt="Portrait of Nabil Pervez" loading="lazy">
+      </div>
+      <div class="reveal">
+        <h2>About the Builder</h2>
+        <p>Assalamu Alaikum, I'm Nabil Pervez. Professionally, I'm an award-winning Product Manager and AI Implementation SME with over a decade of experience driving enterprise MarTech platforms for global brands. But personally, my passion is leveraging technology to give back. I built this portfolio of 12+ AI-assisted web apps as a labor of love, hoping they bring a little more peace and productivity to your life.</p>
+        <div class="about-cta-row">
+          <a href="https://nabilpervez.com/" class="about-cta" target="_blank" rel="noopener">
+            View my full portfolio →
+          </a>
+          <a href="https://nabilpervez.github.io/resume/" class="about-cta about-cta-secondary" target="_blank" rel="noopener">
+            View my resume →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONSULT CALLOUT -->
+  <section class="consult">
+    <div class="consult-box reveal">
+      <div class="consult-glow" data-parallax data-parallax-speed="-0.18"></div>
+      <h2>Need a strategic partner?</h2>
+      <p>Beyond community projects, I provide fractional executive consulting on AI strategy, MarTech stack selection, and digital operations. If you're looking to optimize your business, implement an AI workflow, or just want to chat about tech and community building, I'd love to connect.</p>
+      <a href="https://nabilpervezconsulting.com" class="consult-cta" target="_blank" rel="noopener">
+        Work with Nabil
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Built with sincerity for the Ummah. © 2026 Nabil Pervez.<br>May Allah bless your journey.</p>
+  <div class="footer-icons">
+    <a href="https://www.linkedin.com/" target="_blank" rel="noopener" aria-label="LinkedIn">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.76 0-5 2.24-5 5v14c0 2.76 2.24 5 5 5h14c2.76 0 5-2.24 5-5v-14c0-2.76-2.24-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.27c-.97 0-1.75-.79-1.75-1.76s.78-1.76 1.75-1.76 1.75.79 1.75 1.76-.78 1.76-1.75 1.76zm13.5 12.27h-3v-5.6c0-1.34-.03-3.07-1.87-3.07-1.87 0-2.16 1.46-2.16 2.97v5.7h-3v-11h2.88v1.5h.04c.4-.76 1.38-1.56 2.84-1.56 3.04 0 3.6 2 3.6 4.59v6.47z"/></svg>
+    </a>
+    <a href="https://github.com/" target="_blank" rel="noopener" aria-label="GitHub">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+    </a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // ---- App directory data (single source of truth, no link yet — fill in below) ----
+  var apps = [
+    { name: "Baraka Boost", desc: "Supercharge your daily routines with this Islamic productivity and habit-tracking dashboard.", href: "https://barakaboostmarketing.netlify.app/" },
+    { name: "KinKeep", desc: "A local-first, privacy-focused relationship manager to help you maintain beautiful ties of kinship.", href: "https://kinkeepmarketing.netlify.app/" },
+    { name: "Quran Reflections", desc: "Dive deep into the words of Allah with a structured journaling tool for your personal Quranic insights.", href: "https://quran-reflections.netlify.app/" },
+    { name: "Hadith Reflection", desc: "Ponder over the profound sayings of the Prophet ﷺ and track your daily spiritual takeaways.", href: "https://hadith-reflection.netlify.app/" },
+    { name: "Quran Audiobook", desc: "Listen, absorb, and find tranquility with a seamless audio experience for the Holy Quran.", href: "https://quran-audiobook.netlify.app/" },
+    { name: "Sublime Habits", desc: "Build enduring, spiritually-aligned habits that elevate your daily life and faith.", href: "https://sublime-habits.netlify.app/" },
+    { name: "Habit Flow Now", desc: "Keep your momentum going with a visual habit tracker designed to minimize friction and maximize consistency.", href: "https://habit-flow-now.netlify.app/" },
+    { name: "Name and Need", desc: "Connect your personal du'as to the beautiful Names of Allah, asking Him by the attributes that match your specific needs.", href: "https://nameandneed.netlify.app/" },
+    { name: "Islamic Estate Calculator", desc: "A straightforward, reliable tool to help navigate and calculate Islamic inheritance (Faraid) with ease.", href: "https://islamic-estate-calculator.netlify.app/" },
+    { name: "Muhasabah", desc: "Hold yourself accountable with a daily self-reflection app designed to purify the heart and mind.", href: "https://muhasabah.netlify.app/" },
+    { name: "Learn the Names of Allah", desc: "Memorize and deeply understand the Asma ul Husna through interactive learning and reflection.", href: "https://learnthenamesofallah.netlify.app/" },
+    { name: "Ayah Echo", desc: "Strengthen your hifz (memorization) and tajweed with this focused Quran recitation companion.", href: "https://ayahecho.netlify.app/" },
+    { name: "The Journey Home", desc: "A reflective, interactive experience reminding us of our ultimate return to our Creator.", href: "https://thejourneyhome.netlify.app/" },
+    { name: "Zaman Homepage", desc: "Transform your browser's new tab into a peaceful, faith-centered dashboard.", href: "https://zamanhomepage.netlify.app/" },
+    { name: "Serenity Daily", desc: "A comprehensive mental health toolkit featuring guided breathing and mood-tracking to help you self-regulate.", href: "https://serenity-daily.netlify.app/" },
+    { name: "Dhikr Flow", desc: "Keep your tongue moist with the remembrance of Allah using this beautifully fluid digital tasbeeh.", href: "https://dhikrflow.netlify.app/" }
+  ];
+
+  var list = document.getElementById('app-list');
+  apps.forEach(function(app){
+    var row = document.createElement('a');
+    row.className = 'app-row reveal';
+    row.href = app.href;
+    if (app.href !== '#') { row.target = '_blank'; row.rel = 'noopener'; }
+
+    var initials = app.name.split(' ').map(function(w){ return w[0]; }).slice(0,2).join('');
+
+    row.innerHTML =
+      '<span class="app-icon">' + initials + '</span>' +
+      '<span class="app-info">' +
+        '<span class="app-title">' + app.name + '</span>' +
+        '<span class="app-desc">' + app.desc + '</span>' +
+      '</span>' +
+      '<svg class="app-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>';
+
+    list.appendChild(row);
+  });
+
+  // ---- Scroll reveal ----
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var revealEls = document.querySelectorAll('.reveal');
+
+  if (reduceMotion || !('IntersectionObserver' in window)) {
+    revealEls.forEach(function(el){ el.classList.add('is-visible'); });
+  } else {
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    revealEls.forEach(function(el){ observer.observe(el); });
+  }
+
+  // ---- Parallax ----
+  // Elements opt in via data-parallax + data-parallax-speed (negative drifts up, positive drifts down).
+  // Each element's resting position is captured on load/resize, so motion is zero at first paint
+  // and only accumulates relative to how far the page has scrolled since — no jump on load.
+  if (!reduceMotion) {
+    var parallaxEls = Array.prototype.slice.call(document.querySelectorAll('[data-parallax]'));
+
+    if (parallaxEls.length) {
+      var ticking = false;
+
+      var measureBase = function(){
+        parallaxEls.forEach(function(el){
+          el._parallaxLastScrollY = window.scrollY;
+        });
+      };
+
+      var updateParallax = function(){
+        var scrollY = window.scrollY;
+
+        parallaxEls.forEach(function(el){
+          var speed = parseFloat(el.getAttribute('data-parallax-speed')) || 0.2;
+          var delta = scrollY - el._parallaxLastScrollY;
+          var offset = (parseFloat(el.style.getPropertyValue('--px-offset')) || 0) + delta * speed;
+          el.style.setProperty('--px-offset', offset.toFixed(2));
+          el.style.transform = 'translate3d(0,' + offset.toFixed(1) + 'px,0)';
+          el._parallaxLastScrollY = scrollY;
+        });
+
+        ticking = false;
+      };
+
+      var requestTick = function(){
+        if (!ticking) {
+          window.requestAnimationFrame(updateParallax);
+          ticking = true;
+        }
+      };
+
+      measureBase();
+      window.addEventListener('scroll', requestTick, { passive: true });
+      window.addEventListener('resize', function(){
+        // Re-baseline without visually jumping: keep current offsets, just refresh scroll reference.
+        parallaxEls.forEach(function(el){ el._parallaxLastScrollY = window.scrollY; });
+      });
+    }
+  }
+})();
+</script>
+
+</body>
+</html>
